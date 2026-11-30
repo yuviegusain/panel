@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<style>
+  /* ---------------- NitroPanel-Inspired Multi-Theme Engine ---------------- */
+  body, body.classic     { --bg1:#1e2731; --bg2:#2d3b49; --sidebar:rgba(24,32,41,0.92); --card:rgba(33,43,54,0.86); --text:#f1f5f9; --muted:#94a3b8; --border:rgba(148,163,184,0.18); --theme-accent:#38bdf8; --con-bg:#0d131a; --con-text:#cbd5e1; }
+  body.midnight          { --bg1:#05080e; --bg2:#10192e; --sidebar:rgba(10,15,28,0.94); --card:rgba(16,24,42,0.85); --text:#e2e8f0; --muted:#7f8ea3; --border:rgba(56,189,248,0.2); --theme-accent:#38bdf8; --con-bg:#03050a; --con-text:#bae6fd; }
+  body.blackforest       { --bg1:#070d09; --bg2:#122418; --sidebar:rgba(9,17,12,0.94); --card:rgba(16,30,21,0.86); --text:#e6f4ea; --muted:#84a98c; --border:rgba(74,222,128,0.22); --theme-accent:#4ade80; --con-bg:#040805; --con-text:#bbf7d0; }
+  body.carbon            { --bg1:#121316; --bg2:#202227; --sidebar:rgba(18,19,22,0.95); --card:rgba(28,30,35,0.9); --text:#f4f4f5; --muted:#a1a1aa; --border:rgba(255,255,255,0.11); --theme-accent:#a855f7; --con-bg:#09090b; --con-text:#e4e4e7; }
+  body.glass             { --bg1:#0f172a; --bg2:#1e293b; --sidebar:rgba(255,255,255,0.08); --card:rgba(255,255,255,0.1); --text:#ffffff; --muted:#cbd5e1; --border:rgba(255,255,255,0.24); --theme-accent:#22d3ee; --con-bg:rgba(2,6,23,0.75); --con-text:#e0f2fe; }
+  body.rainy             { --bg1:#081624; --bg2:#12344d; --sidebar:rgba(8,24,38,0.92); --card:rgba(14,39,58,0.84); --text:#e0f2fe; --muted:#7dd3fc; --border:rgba(56,189,248,0.25); --theme-accent:#0ea5e9; --con-bg:#040d17; --con-text:#bae6fd; }
+  body.cosmic            { --bg1:#090414; --bg2:#230d42; --sidebar:rgba(13,6,28,0.93); --card:rgba(24,13,48,0.84); --text:#f5ebff; --muted:#b794f4; --border:rgba(192,132,252,0.26); --theme-accent:#c084fc; --con-bg:#05020b; --con-text:#e9d5ff; }
+  body.magma             { --bg1:#160808; --bg2:#38110e; --sidebar:rgba(24,9,9,0.94); --card:rgba(41,15,14,0.86); --text:#fff1f2; --muted:#fda4af; --border:rgba(251,113,133,0.26); --theme-accent:#f97316; --con-bg:#0c0404; --con-text:#fed7aa; }
+
+  body { --accent:var(--theme-accent); --danger:#ef4444; --warn:#f59e0b; --ok:#22c55e; }
+
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes neonPulse {
+    0%,100% { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent); }
+    50%     { box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+  }
+
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0;
+    min-height:100dvh;
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg1));
+    background-size: 260% 260%;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  body.animated { animation: bgShift 16s ease infinite; }
+  body.animated .card { animation: fadeUp .32s ease both; }
+
+  /* ---------------- Ambient FX Canvas (Stars / Rain / Magma) ---------------- */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---------------- App Shell & Nitro Sidebar ---------------- */
+  .shell { position:relative; z-index:1; display:flex; min-height:100dvh; }
+  aside.sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 12px;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+  .brand {
+    display:flex; align-items:center; gap:10px;
+    padding: 6px 10px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .brand-logo {
+    width:36px; height:36px; border-radius:10px;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #000));
+    display:grid; place-items:center; font-weight:800; font-size:17px; color:#fff;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .brand-title { font-weight:800; font-size:15.5px; letter-spacing:.02em; }
+  .brand-sub { font-size:11px; color:var(--muted); }
+
+  .nav-list { display:flex; flex-direction:column; gap:5px; overflow-y:auto; }
+  .nav-btn {
+    display:flex; align-items:center; gap:10px;
+    width:100%; text-align:left;
+    padding:10px 12px; border-radius:10px;
+    background:transparent; color:var(--text);
+    border:1px solid transparent; font-weight:600; font-size:13.5px;
+    cursor:pointer; transition: all .18s ease;
+  }
+  .nav-btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--border); }
+  .nav-btn.on {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 10%, transparent));
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .nav-ico { width:20px; text-align:center; font-size:15px; }
+
+  .user-dock {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .user-pill { display:flex; align-items:center; gap:9px; min-width:0; }
+  .avatar-box {
+    width:34px; height:34px; border-radius:8px;
+    background: var(--card); border:1px solid var(--accent);
+    display:grid; place-items:center; font-size:18px; flex-shrink:0;
+  }
+
+  .content-wrap { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding: 12px 22px;
+    background: var(--sidebar);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .status-pill {
+    display:inline-flex; align-items:center; gap:7px;
+    padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600;
+    background: color-mix(in srgb, var(--ok) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+    color: #86efac;
+  }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+
+  main { max-width:1220px; width:100%; margin:18px auto; padding:0 18px 36px; display:grid; gap:16px; }
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    overflow-x: auto;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  h2 { margin:0 0 12px; font-size:15.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+
+  /* ---------------- Hero Banner & Metric Gauges ---------------- */
+  .hero {
+    border-radius: 16px;
+    padding: 20px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 28%, var(--card)), var(--card));
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  body.animated .hero { animation: neonPulse 6s ease-in-out infinite; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; }
+  .stat .l { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; }
+  .stat .v { font-size:20px; font-weight:700; margin-top:4px; }
+  .bar { height:6px; border-radius:999px; background:rgba(255,255,255,0.08); margin-top:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--accent); border-radius:999px; transition:width .4s ease; }
+
+  /* ---------------- Console ---------------- */
+  #console {
+    background: var(--con-bg); color: var(--con-text);
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    height: 360px; overflow: auto; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border);
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .c-warn { color:#fbbf24; }
+  .c-err  { color:#f87171; }
+  .c-cmd  { color:var(--accent); font-weight:600; }
+
+  /* ---------------- Forms & Buttons ---------------- */
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea {
+    padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(0,0,0,0.28); color: var(--text); font-size: 13.5px;
+    font-family: inherit;
+  }
+  .row input[type=text], .row input[type=password], .row input:not([type]) { flex:1; min-width:150px; }
+  input[type=checkbox] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+  input[type=color] { padding:2px; width:44px; height:38px; cursor:pointer; }
+
+  button {
+    padding: 9px 14px; border: 0; border-radius: 9px;
+    background: var(--accent); color: #061018; font-weight: 700; cursor: pointer;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  body.cosmic button:not(.ghost):not(.danger):not(.warn),
+  body.carbon button:not(.ghost):not(.danger):not(.warn),
+  body.magma button:not(.ghost):not(.danger):not(.warn) { color:#fff; }
+  button:hover { filter:brightness(1.1); }
+  button:active { transform:scale(0.97); }
+  button.danger { background:var(--danger); color:#fff !important; }
+  button.warn { background:var(--warn); color:#111 !important; }
+  button.ghost { background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text); }
+  button.small { padding:5px 10px; font-size:12px; }
+
+  a { color:var(--accent); cursor:pointer; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--border); font-size:13.5px; white-space:nowrap; }
+  tr.file-row { cursor:context-menu; transition: background .15s ease; }
+  tr.file-row:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  td.act { display:flex; gap:6px; align-items:center; }
+  .hidden { display:none !important; }
+
+  /* ---------------- Drag & Drop Overlay + Upload Manager Widget ---------------- */
+  #dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 12px;
+    background: rgba(0,0,0,0.14);
+    transition: all .2s ease;
+  }
+  #dropzone.dragover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--text);
+    transform: scale(1.01);
+  }
+  #globalDragOverlay {
+    position: fixed; inset: 14px; z-index: 9990;
+    border: 3px dashed var(--accent);
+    border-radius: 18px;
+    background: rgba(8,12,22,0.86);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    font-size: 20px; font-weight: 700; color: #fff;
+    pointer-events: none;
+  }
+  #uploadToast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9995;
+    width: 310px; max-width: calc(100vw - 36px);
+    background: var(--sidebar); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+  }
+
+  /* ---------------- Right-Click Context Menu & Inline File Editor ---------------- */
+  #ctxMenu {
+    position: fixed; z-index: 9999; min-width: 185px;
+    background: var(--sidebar);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--accent);
+    border-radius: 11px; padding: 6px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+  }
+  #ctxMenu button {
+    display: flex; width: 100%; text-align: left;
+    background: transparent; color: var(--text);
+    padding: 9px 12px; border-radius: 7px; font-weight: 500; font-size: 13.5px;
+  }
+  #ctxMenu button:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  #ctxMenu button.ctx-danger { color: var(--danger); }
+
+  #editorArea {
+    width: 100%; height: 420px;
+    font: 13px/1.5 ui-monospace, Consolas, monospace;
+    background: var(--con-bg); color: var(--con-text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; resize: vertical;
+  }
+
+  /* ---------------- Grids (Plugins, Themes, Permissions) ---------------- */
+  .theme-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:8px; }
+  .theme-tile {
+    padding:10px; border-radius:10px; border:1px solid var(--border);
+    cursor:pointer; text-align:center; font-weight:600; font-size:13px;
+    background: rgba(0,0,0,0.2); transition: all .18s ease;
+  }
+  .theme-tile.active { border-color:var(--accent); box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .perm-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
+    gap:8px; margin-top:10px; padding:10px;
+    border:1px solid var(--border); border-radius:9px;
+  }
+  .perm-item { display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; }
+  .badge {
+    display:inline-block; padding:2px 7px; border-radius:6px; font-size:11.5px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    margin: 2px;
+  }
+
+  .plugin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px; margin-top:12px; }
+  .p-card {
+    border:1px solid var(--border); border-radius:11px; padding:13px;
+    display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+    background: rgba(0,0,0,0.18);
+  }
+  .p-head { display:flex; gap:10px; align-items:center; }
+  .p-icon { width:42px; height:42px; border-radius:9px; object-fit:cover; background:var(--border); flex-shrink:0; }
+  .p-title { font-weight:700; font-size:14.5px; }
+  .p-desc { font-size:12.5px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+  #login { max-width:380px; margin:10vh auto; position:relative; z-index:2; }
+  #login input, #login select { width:100%; margin-bottom:10px; }
+  #err { color:var(--danger); font-size:13px; min-height:18px; margin-bottom:6px; }
+
+  /* ---------------- Mobile Responsive Navigation ---------------- */
+  @media (max-width: 860px) {
+    .shell { flex-direction: column; }
+    aside.sidebar {
+      position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+      width: 100%; height: auto; z-index: 50;
+      border-right: 0; border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      flex-direction: row;
+    }
+    .brand, .user-dock { display: none; }
+    .nav-list {
+      flex-direction: row; width: 100%;
+      overflow-x: auto; gap: 4px;
+    }
+    .nav-btn {
+      flex-direction: column; gap: 3px; padding: 7px 8px;
+      font-size: 11px; min-width: 66px; align-items: center; text-align: center;
+    }
+    main { padding: 0 10px 88px; margin: 12px auto; }
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    button, input, select { min-height: 40px; }
+    button.small { min-height: 32px; }
+    #uploadToast { bottom: 78px; right: 10px; left: 10px; width: auto; }
+  }
+</style>
+</head>
+<body class="{{THEME}} animated">
+
+<canvas id="fxCanvas"></canvas>
+
+<!-- Global Drag & Drop Overlay -->
+<div id="globalDragOverlay" class="hidden">
+  Drop files or folders anywhere to upload into the current directory
+</div>
+
+<!-- Upload Progress Toast -->
+<div id="uploadToast" class="hidden">
+  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px">
+    <span id="upTitle">Uploading...</span>
+    <span id="upPct">0%</span>
+  </div>
+  <div class="bar" style="margin:0"><i id="upBar" style="width:0%"></i></div>
+  <div id="upSub" style="font-size:11.5px;color:var(--muted);margin-top:5px"></div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login" class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <div class="brand-logo">A</div>
+    <div>
+      <div style="font-weight:800;font-size:17px">{{TITLE}}</div>
+      <div style="font-size:12px;color:var(--muted)">Sign in to manage your server</div>
+    </div>
+  </div>
+  <select id="themeSel2" onchange="previewTheme(this.value)" title="Theme"></select>
+  <input id="u" placeholder="Username" autocomplete="username">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <div id="err"></div>
+  <button style="width:100%" onclick="login()">Sign in</button>
+</div>
+
+<!-- MAIN NITRO-STYLE SHELL -->
+<div id="app" class="shell hidden">
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <div class="brand-title">{{TITLE}}</div>
+          <div class="brand-sub">Nitro-Style Control</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <button class="nav-btn" id="nav-dash" onclick="tab('dash')"><span class="nav-ico">⚡</span><span>Console & Stats</span></button>
+        <button class="nav-btn" id="nav-files" onclick="tab('files')"><span class="nav-ico">📁</span><span>File Manager</span></button>
+        <button class="nav-btn" id="nav-plugins" onclick="tab('plugins')"><span class="nav-ico">🧩</span><span>Plugin Store</span></button>
+        <button class="nav-btn" id="nav-backups" onclick="tab('backups')"><span class="nav-ico">📦</span><span>Backups</span></button>
+        <button class="nav-btn" id="nav-players" onclick="tab('players')"><span class="nav-ico">👥</span><span>Players</span></button>
+        <button class="nav-btn" id="nav-props" onclick="tab('props')"><span class="nav-ico">⚙️</span><span>Properties</span></button>
+        <button class="nav-btn" id="nav-notes" onclick="tab('notes')"><span class="nav-ico">📝</span><span>Staff Notes</span></button>
+        <button class="nav-btn" id="nav-users" onclick="tab('users')"><span class="nav-ico">🛡️</span><span>Users & Perms</span></button>
+        <button class="nav-btn" id="nav-acct" onclick="tab('acct')"><span class="nav-ico">🎨</span><span>Theme & Profile</span></button>
+      </div>
+    </div>
+
+    <div class="user-dock">
+      <div class="user-pill">
+        <div class="avatar-box" id="sideAvatar">🧑</div>
+        <div style="min-width:0">
+          <div id="whoName" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+          <div id="whoRole" style="font-size:11px;color:var(--muted)"></div>
+        </div>
+      </div>
+      <button class="ghost small" onclick="logout()">Exit</button>
+    </div>
+  </aside>
+
+  <div class="content-wrap">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="status-pill"><span class="dot"></span> ONLINE</span>
+        <span id="topServerInfo" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="topRestartBtn" class="warn small" onclick="if(confirm('Save all worlds and restart the server?'))act('restart')">Restart Server</button>
+        <button class="ghost small" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <main>
+      <!-- DASHBOARD & CONSOLE -->
+      <section id="tab-dash" style="display:grid;gap:16px">
+        <div class="hero">
+          <div>
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700">Live Server Overview</div>
+            <div id="heroTitle" style="font-size:21px;font-weight:800;margin-top:3px">Minecraft Server</div>
+            <div id="heroMotd" style="font-size:13px;color:var(--muted);margin-top:2px"></div>
+          </div>
+          <div id="box-actions">
+            <button class="warn" onclick="if(confirm('Save all worlds and restart the server?'))act('restart')">Restart Server</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="card stat">
+            <div class="l">TPS & Version</div>
+            <div class="v" id="s-tps">-</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px" id="s-ver">-</div>
+          </div>
+          <div class="card stat">
+            <div class="l">Online Players</div>
+            <div class="v" id="s-pl">-</div>
+            <div class="bar"><i id="b-pl" style="width:0%"></i></div>
+          </div>
+          <div class="card stat">
+            <div class="l">RAM Usage</div>
+            <div class="v" id="s-mem">-</div>
+            <div class="bar"><i id="b-mem" style="width:0%"></i></div>
+          </div>
+          <div class="card stat">
+            <div class="l">Storage Free</div>
+            <div class="v" id="s-disk">-</div>
+            <div class="bar"><i id="b-disk" style="width:0%"></i></div>
+          </div>
+          <div class="card stat">
+            <div class="l">CPU & Uptime</div>
+            <div class="v" id="s-up">-</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px" id="s-cpu">-</div>
+          </div>
+        </div>
+
+        <div class="card" id="box-console">
+          <h2>Live Console <button class="ghost small" onclick="$('console').innerHTML=''">Clear View</button></h2>
+          <div id="console"></div>
+          <div class="row" id="cmdrow">
+            <input id="cmd" placeholder="Enter console command (without /) and press Enter...">
+            <button onclick="sendCmd()">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILE MANAGER -->
+      <section id="tab-files" class="hidden" style="gap:16px">
+        <div class="card" id="fileBrowserCard">
+          <h2>
+            <span>File Manager</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:400">Drag & drop files or entire folders • Right-click for Rename / Edit / Zip / Unzip</span>
+          </h2>
+          <div id="crumbs"></div>
+
+          <div id="dropzone">
+            <div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px">Drag & Drop Files or Folders Here</div>
+            <div style="font-size:12.5px;margin-bottom:12px">Preserves nested directory structures automatically</div>
+            <div class="row" style="justify-content:center;margin:0">
+              <button onclick="$('fileInput').click()">Upload Files</button>
+              <button class="ghost" onclick="$('folderInput').click()">Upload Folder</button>
+              <button class="ghost" onclick="doNewFolder()">+ New Folder</button>
+              <button class="ghost" onclick="doNewFile()">+ New File</button>
+            </div>
+            <input type="file" id="fileInput" multiple class="hidden" onchange="handleUploadList(this.files)">
+            <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" onchange="handleUploadList(this.files)">
+          </div>
+
+          <div class="row" style="margin:0 0 10px">
+            <button onclick="doArchive()">Zip Selected</button>
+            <button class="danger" onclick="doDelete()">Delete Selected</button>
+            <button class="ghost" onclick="guard(()=>loadFiles())">Refresh</button>
+          </div>
+
+          <table>
+            <thead><tr><th style="width:32px"><input type="checkbox" onclick="toggleAllFiles(this.checked)"></th><th>Name</th><th>Size</th><th>Modified</th><th>Menu</th></tr></thead>
+            <tbody id="flist"></tbody>
+          </table>
+        </div>
+
+        <!-- Inline Code / Config Editor -->
+        <div class="card hidden" id="fileEditorCard">
+          <h2>
+            <span id="editorTitle">Editing file</span>
+            <div style="display:flex;gap:8px">
+              <button onclick="saveEditor()">Save File</button>
+              <button class="ghost" onclick="closeEditor()">Close</button>
+            </div>
+          </h2>
+          <textarea id="editorArea" spellcheck="false"></textarea>
+        </div>
+      </section>
+
+      <!-- PLUGIN INSTALLER -->
+      <section id="tab-plugins" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>Plugin Store (Modrinth)</h2>
+          <div class="row" style="margin:0">
+            <input id="psearch" placeholder="Search plugins (EssentialsX, LuckPerms, WorldEdit, Vault, ViaVersion)...">
+            <button onclick="guard(searchPlugins)">Search</button>
+          </div>
+          <div id="presults" class="plugin-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Installed Plugins (/plugins)</h2>
+          <table>
+            <thead><tr><th>Plugin Jar</th><th>Size</th><th>Installed</th></tr></thead>
+            <tbody id="installedPlugins"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BACKUPS MANAGER -->
+      <section id="tab-backups" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>
+            <span>Server Backups</span>
+            <button onclick="guard(createBackupNow)">+ Create Full Backup</button>
+          </h2>
+          <p style="font-size:13px;color:var(--muted);margin-top:0">Creates a compressed ZIP snapshot of your server worlds, plugins, and configs.</p>
+          <table>
+            <thead><tr><th>Backup Archive</th><th>Size</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="blist"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PLAYERS MANAGER -->
+      <section id="tab-players" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>Online Players (<span id="pCount">0</span>)</h2>
+          <table>
+            <thead><tr><th>Player</th><th>World</th><th>Gamemode</th><th>Health / Food</th><th>Ping</th><th class="kb">Actions</th></tr></thead>
+            <tbody id="plist"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SERVER.PROPERTIES VISUAL EDITOR -->
+      <section id="tab-props" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>
+            <span>server.properties Editor</span>
+            <div style="display:flex;gap:8px">
+              <input id="propFilter" placeholder="Filter settings..." oninput="filterProps()">
+              <button onclick="guard(saveProperties)">Save All</button>
+            </div>
+          </h2>
+          <table>
+            <thead><tr><th>Property Key</th><th>Value</th></tr></thead>
+            <tbody id="proplist"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STAFF NOTES -->
+      <section id="tab-notes" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>Staff Sticky Notes</h2>
+          <div class="row" style="margin:0 0 12px">
+            <input id="noteInput" placeholder="Write a note for your admin team (e.g. 'Updated LuckPerms ranks')...">
+            <button onclick="guard(addNote)">Post Note</button>
+          </div>
+          <div id="notesList" style="display:grid;gap:10px"></div>
+        </div>
+      </section>
+
+      <!-- USERS & CUSTOM PERMISSIONS -->
+      <section id="tab-users" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>Panel Accounts & Custom Permissions</h2>
+          <table><thead><tr><th>Username</th><th>Role / Permissions</th><th>Actions</th></tr></thead><tbody id="ulist"></tbody></table>
+        </div>
+
+        <div class="card">
+          <h2>Create User with Custom Permissions</h2>
+          <div class="row" style="margin:0">
+            <input id="nu" placeholder="Username (3-24 chars)">
+            <input id="np" type="password" placeholder="Password (min 8)">
+            <select id="nrole" onchange="toggleNewPerms()"></select>
+          </div>
+          <div id="newPermBox" class="perm-grid"></div>
+          <div class="row">
+            <button onclick="addUser()">Create User</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- THEME & PROFILE -->
+      <section id="tab-acct" class="hidden" style="gap:16px">
+        <div class="card">
+          <h2>Nitro Theme & Avatar Customization</h2>
+          <div style="font-size:13px;color:var(--muted)">Select a Theme Preset</div>
+          <div id="themeTiles" class="theme-grid"></div>
+
+          <div class="row" style="margin-top:14px">
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Custom Accent</div>
+              <input type="color" id="accentPicker" value="#c084fc" oninput="previewAccent(this.value)">
+            </div>
+            <button class="ghost small" onclick="resetAccent()">Reset Accent</button>
+
+            <div style="margin-left:12px">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Profile Avatar</div>
+              <select id="avatarSel" onchange="previewAvatar(this.value)">
+                <option value="steve">🧑 Steve</option>
+                <option value="creeper">💚 Creeper</option>
+                <option value="enderman">👾 Enderman</option>
+                <option value="wither">💀 Wither</option>
+                <option value="pig">👑 Pig Crown</option>
+                <option value="panda">🐼 Panda</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="perm-item" style="margin-top:12px">
+            <input type="checkbox" id="animToggle" checked onchange="previewAnim(this.checked)">
+            Enable Animated Gradient & Ambient Particle Effects
+          </label>
+
+          <div class="row">
+            <button onclick="saveThemeSettings()">Save My Theme & Profile</button>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:480px">
+          <h2>Change My Password</h2>
+          <div class="row" style="flex-direction:column;align-items:stretch">
+            <input id="op" type="password" placeholder="Current password">
+            <input id="npw" type="password" placeholder="New password (min 8)">
+            <button onclick="changePw()">Update Password</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Custom Right-Click Context Menu -->
+<div id="ctxMenu" class="hidden"></div>
+
+<script>
+const REFRESH={{REFRESH}};
+const $=id=>document.getElementById(id);
+
+/* ---------------- Nitro Themes & Ambient Particle FX ---------------- */
+const THEMES=[
+  {id:'cosmic', name:'Cosmic Void'},
+  {id:'midnight', name:'Midnight'},
+  {id:'classic', name:'Classic Slate'},
+  {id:'blackforest', name:'Black Forest'},
+  {id:'carbon', name:'Carbon'},
+  {id:'glass', name:'Frosted Glass'},
+  {id:'rainy', name:'Rainy Ocean'},
+  {id:'magma', name:'Magma Core'}
+];
+const AVATARS={steve:'🧑',creeper:'💚',enderman:'👾',wither:'💀',pig:'👑',panda:'🐼'};
+const CFG_THEME='{{THEME}}', CFG_ACCENT='{{ACCENT}}';
+
+THEMES.forEach(t=>{
+  const o=document.createElement('option');
+  o.value=t.id; o.textContent=t.name;
+  $('themeSel2').appendChild(o);
+});
+
+let curTheme = THEMES.some(t=>t.id===CFG_THEME) ? CFG_THEME : 'cosmic';
+let curAccent = CFG_ACCENT || '';
+let curAnim = true;
+let curAvatar = 'steve';
+
+function renderTheme(){
+  if(!THEMES.some(t=>t.id===curTheme)) curTheme='cosmic';
+  document.body.className = curTheme + (curAnim ? ' animated' : '');
+  if(curAccent && /^#[0-9A-Fa-f]{6}$/.test(curAccent)){
+    document.body.style.setProperty('--accent', curAccent);
+    $('accentPicker').value = curAccent;
+  } else {
+    document.body.style.removeProperty('--accent');
+  }
+  $('themeSel2').value = curTheme;
+  $('animToggle').checked = curAnim;
+  $('avatarSel').value = curAvatar;
+  $('sideAvatar').textContent = AVATARS[curAvatar] || '🧑';
+
+  const tiles = $('themeTiles');
+  if(tiles){
+    tiles.innerHTML = '';
+    THEMES.forEach(t=>{
+      const d = document.createElement('div');
+      d.className = 'theme-tile' + (t.id===curTheme ? ' active' : '');
+      d.textContent = t.name;
+      d.onclick = () => previewTheme(t.id);
+      tiles.appendChild(d);
+    });
+  }
+}
+
+function previewTheme(t){ curTheme=t; renderTheme(); }
+function previewAccent(hex){ curAccent=hex; renderTheme(); }
+function resetAccent(){ curAccent=''; renderTheme(); }
+function previewAnim(on){ curAnim=on; renderTheme(); }
+function previewAvatar(av){ curAvatar=av; renderTheme(); }
+
+try{
+  const saved = JSON.parse(localStorage.getItem('ahp_nitro_prefs') || 'null');
+  if(saved){
+    if(saved.theme) curTheme = saved.theme;
+    if(saved.accent !== undefined) curAccent = saved.accent;
+    if(saved.animated !== undefined) curAnim = saved.animated;
+    if(saved.avatar) curAvatar = saved.avatar;
+  }
+}catch(e){}
+renderTheme();
+
+/* Lightweight particle canvas for Cosmic / Rainy / Magma themes */
+(function initParticles(){
+  const c = $('fxCanvas'), ctx = c.getContext('2d');
+  let w, h, pts = [];
+  function resize(){ w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  for(let i=0;i<42;i++) pts.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*2+0.8, vy:(Math.random()*0.6+0.2)});
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    if(curAnim && ['cosmic','rainy','magma','midnight'].includes(curTheme)){
+      ctx.fillStyle = curTheme==='magma' ? 'rgba(251,146,60,0.35)' : (curTheme==='rainy' ? 'rgba(56,189,248,0.35)' : 'rgba(216,180,254,0.3)');
+      pts.forEach(p=>{
+        ctx.beginPath();
+        if(curTheme==='rainy'){
+          ctx.rect(p.x, p.y, 1.2, 10);
+          p.y += p.vy * 6;
+        } else if(curTheme==='magma'){
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          p.y -= p.vy * 1.3;
+        } else {
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          p.y -= p.vy * 0.4;
+        }
+        ctx.fill();
+        if(p.y < -10) p.y = h + 10;
+        if(p.y > h + 10) p.y = -10;
+      });
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---------------- Core API Helpers ---------------- */
+let me=null, since=0, timer=null, cwd='', allPermNames=[], editingPath=null;
+const has=p=>me&&me.perms.includes(p);
+
+function post(url,data){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data||{})});
+}
+async function api(url,data){
+  const r=data!==undefined?await post(url,data):await fetch(url);
+  let j={};try{j=await r.json();}catch(e){}
+  if(r.status===401&&me){location.reload();}
+  if(!r.ok)throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+async function guard(fn){try{await fn();}catch(e){alert(e.message);}}
+
+async function login(){
+  try{await api('/api/login',{user:$('u').value,pass:$('p').value});await start();}
+  catch(e){$('err').textContent=e.message;}
+}
+$('p').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+async function logout(){try{await post('/api/logout',{});}catch(e){} clearInterval(timer);location.reload();}
+
+async function start(){
+  me=await api('/api/me');
+  if(me.theme) curTheme = me.theme;
+  if(me.accent !== undefined) curAccent = me.accent;
+  if(me.avatar) curAvatar = me.avatar;
+  curAnim = me.animated !== false;
+  renderTheme();
+
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('whoName').textContent = me.name;
+  $('whoRole').textContent = me.role;
+
+  $('nav-files').classList.toggle('hidden',!has('files'));
+  $('nav-plugins').classList.toggle('hidden',!has('plugins'));
+  $('nav-backups').classList.toggle('hidden',!has('backups'));
+  $('nav-players').classList.toggle('hidden',!has('players'));
+  $('nav-props').classList.toggle('hidden',!has('properties'));
+  $('nav-notes').classList.toggle('hidden',!has('notes'));
+  $('nav-users').classList.toggle('hidden',!has('users'));
+  $('box-console').classList.toggle('hidden',!has('console'));
+  $('cmdrow').classList.toggle('hidden',!has('command'));
+  $('box-actions').classList.toggle('hidden',!has('actions'));
+  $('topRestartBtn').classList.toggle('hidden',!has('actions'));
+  document.querySelectorAll('.kb').forEach(e=>e.classList.toggle('hidden',!has('kick')));
+
+  tab('dash'); tick(); timer=setInterval(tick,REFRESH);
+}
+
+let activeTab = 'dash';
+function tab(n){
+  activeTab = n;
+  ['dash','files','plugins','backups','players','props','notes','users','acct'].forEach(t=>{
+    const on=t===n;
+    $('tab-'+t).classList.toggle('hidden',!on);
+    $('tab-'+t).style.display = on ? 'grid' : 'none';
+    $('nav-'+t).classList.toggle('on',on);
+  });
+  if(n==='files')guard(()=>loadFiles());
+  if(n==='plugins')guard(()=>{searchPlugins();loadInstalledPlugins();});
+  if(n==='backups')guard(loadBackups);
+  if(n==='players')guard(loadPlayers);
+  if(n==='props')guard(loadProperties);
+  if(n==='notes')guard(loadNotes);
+  if(n==='users')guard(loadUsers);
+}
+
+function fmtUp(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+m+'m';}
+function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function cell(t){const td=document.createElement('td');td.textContent=t;return td;}
+function btn(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+
+/* ---------------- Live Tick (Stats, Console, Players) ---------------- */
+async function tick(){
+  try{
+    const s=await api('/api/status');
+    $('heroTitle').textContent = s.name + ' (' + s.version + ')';
+    $('heroMotd').textContent = s.motd || 'Managed by Apna Host Panel';
+    $('topServerInfo').textContent = s.version + ' • ' + s.online + '/' + s.max + ' players';
+    $('s-ver').textContent = 'Paper ' + s.version;
+    $('s-tps').textContent = s.tps + ' TPS';
+    $('s-pl').textContent = s.online + ' / ' + s.max;
+    $('b-pl').style.width = Math.min(100, (s.online / Math.max(1, s.max)) * 100) + '%';
+    $('s-mem').textContent = s.usedMb + ' / ' + s.maxMb + ' MB';
+    $('b-mem').style.width = Math.min(100, (s.usedMb / Math.max(1, s.maxMb)) * 100) + '%';
+    $('s-disk').textContent = s.freeDiskGb + ' GB free';
+    const usedDisk = Math.max(0, s.totalDiskGb - s.freeDiskGb);
+    $('b-disk').style.width = Math.min(100, (usedDisk / Math.max(1, s.totalDiskGb)) * 100) + '%';
+    $('s-up').textContent = fmtUp(s.uptime);
+    $('s-cpu').textContent = s.cpuCores + ' vCPU cores';
+
+    if(has('console')){
+      const c=await api('/api/console?since='+since);
+      if(c.lines.length){
+        const el=$('console'), atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<45;
+        c.lines.forEach(l=>{
+          const d=document.createElement('div');
+          if(l.includes('WARN')) d.className='c-warn';
+          else if(l.includes('ERROR') || l.includes('Exception')) d.className='c-err';
+          else if(l.startsWith('>')) d.className='c-cmd';
+          d.textContent=l;
+          el.appendChild(d);
+        });
+        while(el.childNodes.length>1500)el.removeChild(el.firstChild);
+        if(atBottom)el.scrollTop=el.scrollHeight;
+      }
+      since=c.next;
+    }
+    if(activeTab==='players' && has('players')) await loadPlayers();
+  }catch(e){}
+}
+
+async function sendCmd(){const i=$('cmd');if(!i.value.trim())return;const v=i.value;i.value='';await guard(()=>api('/api/command',{cmd:v}));}
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')sendCmd();});
+function act(a){guard(async()=>{const r=await api('/api/action',{a});if(r.msg)alert(r.msg);});}
+
+/* ---------------- Drag & Drop Files + Nested Folders ---------------- */
+const dz = $('dropzone');
+const overlay = $('globalDragOverlay');
+let dragCounter = 0;
+
+window.addEventListener('dragenter', e => {
+  if(!has('files')) return;
+  e.preventDefault();
+  dragCounter++;
+  if(activeTab !== 'files') tab('files');
+  overlay.classList.remove('hidden');
+  dz.classList.add('dragover');
+});
+window.addEventListener('dragleave', e => {
+  e.preventDefault();
+  dragCounter = Math.max(0, dragCounter - 1);
+  if(dragCounter === 0){
+    overlay.classList.add('hidden');
+    dz.classList.remove('dragover');
+  }
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault();
+  dragCounter = 0;
+  overlay.classList.add('hidden');
+  dz.classList.remove('dragover');
+  if(!has('files')) return;
+
+  // Support both dragged folders (webkitGetAsEntry) and plain files
+  const items = e.dataTransfer && e.dataTransfer.items;
+  if(items && items.length && items[0].webkitGetAsEntry){
+    const collected = [];
+    async function traverse(entry, prefix){
+      if(entry.isFile){
+        const file = await new Promise(res => entry.file(res));
+        collected.push({file, relPath: prefix + file.name});
+      } else if(entry.isDirectory){
+        const reader = entry.createReader();
+        let batch;
+        do {
+          batch = await new Promise(res => reader.readEntries(res));
+          for(const child of batch) await traverse(child, prefix + entry.name + '/');
+        } while(batch.length > 0);
+      }
+    }
+    for(const it of items){
+      const ent = it.webkitGetAsEntry();
+      if(ent) await traverse(ent, '');
+    }
+    if(collected.length){
+      await uploadBatch(collected);
+      return;
+    }
+  }
+  if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+    await handleUploadList(e.dataTransfer.files);
+  }
+});
+
+async function handleUploadList(fileList){
+  const batch = [];
+  for(const f of fileList){
+    const rel = f.webkitRelativePath && f.webkitRelativePath.length ? f.webkitRelativePath : f.name;
+    batch.push({file: f, relPath: rel});
+  }
+  await uploadBatch(batch);
+  $('fileInput').value = '';
+  $('folderInput').value = '';
+}
+
+async function uploadBatch(items){
+  if(!items.length) return;
+  const toast = $('uploadToast');
+  toast.classList.remove('hidden');
+  let done = 0;
+  for(const item of items){
+    const pct = Math.round((done / items.length) * 100);
+    $('upTitle').textContent = 'Uploading (' + (done + 1) + '/' + items.length + ')';
+    $('upPct').textContent = pct + '%';
+    $('upBar').style.width = pct + '%';
+    $('upSub').textContent = item.relPath;
+    try{
+      const res = await fetch('/api/files/upload?path=' + encodeURIComponent(cwd) + '&relpath=' + encodeURIComponent(item.relPath), {
+        method: 'POST',
+        body: item.file
+      });
+      const j = await res.json();
+      if(!res.ok) throw new Error(j.error || 'Upload failed');
+    }catch(e){
+      alert('Failed uploading ' + item.relPath + ': ' + e.message);
+    }
+    done++;
+  }
+  $('upTitle').textContent = 'Upload Complete';
+  $('upPct').textContent = '100%';
+  $('upBar').style.width = '100%';
+  $('upSub').textContent = done + ' file(s) uploaded';
+  setTimeout(()=>toast.classList.add('hidden'), 2600);
+  await loadFiles();
+}
+
+/* ---------------- File Manager, Context Menu & Inline Editor ---------------- */
+const joinP=(a,b)=>a?a+'/'+b:b;
+const ctxMenu = $('ctxMenu');
+document.addEventListener('click', ()=>ctxMenu.classList.add('hidden'));
+
+function isEditableText(name){
+  return /\.(yml|yaml|json|properties|txt|cfg|conf|toml|log|md|sh|bat|sk|xml|html|css|js)$/i.test(name);
+}
+
+function openContextMenu(x, y, entry){
+  ctxMenu.innerHTML = '';
+  const fullPath = joinP(cwd, entry.name);
+
+  const addItem = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if(cls) b.className = cls;
+    b.onclick = (ev) => { ev.stopPropagation(); ctxMenu.classList.add('hidden'); fn(); };
+    ctxMenu.appendChild(b);
+  };
+
+  if(!entry.dir && isEditableText(entry.name)){
+    addItem('Edit File', '', () => openEditor(fullPath));
+  }
+  addItem('Rename', '', () => doRename(entry.name));
+  addItem('Zip (.zip)', '', () => doZipSingle(entry.name));
+  if(!entry.dir && /\.zip$/i.test(entry.name)){
+    addItem('Unzip Here', '', () => doUnzip(entry.name));
+  }
+  if(!entry.dir){
+    addItem('Download', '', () => { location.href = '/api/files/download?path=' + encodeURIComponent(fullPath); });
+  }
+  addItem('Delete', 'ctx-danger', () => guard(async()=>{
+    if(!confirm('Permanently delete ' + entry.name + '?')) return;
+    await api('/api/files/delete', {paths: fullPath});
+    await loadFiles();
+  }));
+
+  ctxMenu.classList.remove('hidden');
+  ctxMenu.style.left = Math.max(8, Math.min(x, window.innerWidth - 195)) + 'px';
+  ctxMenu.style.top = Math.max(8, Math.min(y, window.innerHeight - 230)) + 'px';
+}
+
+function toggleAllFiles(checked){
+  document.querySelectorAll('.sel').forEach(cb => cb.checked = checked);
+}
+
+async function loadFiles(p){
+  if(p!==undefined)cwd=p;
+  const j=await api('/api/files/list?path='+encodeURIComponent(cwd)); cwd=j.path;
+  const bc=$('crumbs');bc.innerHTML='';
+  const link=(txt,target)=>{const a=document.createElement('a');a.textContent=txt;a.onclick=()=>guard(()=>loadFiles(target));return a;};
+  bc.appendChild(link('server',''));
+  let acc='';
+  cwd.split('/').filter(Boolean).forEach(seg=>{acc=joinP(acc,seg);bc.append(' / ');bc.appendChild(link(seg,acc));});
+  const tb=$('flist');tb.innerHTML='';
+  if(cwd){
+    const tr=document.createElement('tr');
+    tr.append(cell(''),cell(''),cell(''),cell(''),cell(''));
+    const a=link('.. (up)',cwd.split('/').slice(0,-1).join('/'));tr.children[1].appendChild(a);tb.appendChild(tr);
+  }
+  j.entries.forEach(en=>{
+    const tr=document.createElement('tr');
+    tr.className='file-row';
+    tr.addEventListener('contextmenu', e => { e.preventDefault(); openContextMenu(e.clientX, e.clientY, en); });
+
+    let pressTimer = null;
+    tr.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      pressTimer = setTimeout(() => openContextMenu(t.clientX, t.clientY, en), 520);
+    }, {passive: true});
+    tr.addEventListener('touchend', () => clearTimeout(pressTimer));
+    tr.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+    const c0=document.createElement('td');const cb=document.createElement('input');cb.type='checkbox';cb.className='sel';cb.value=en.name;c0.appendChild(cb);
+    const c1=document.createElement('td');
+    if(en.dir){
+      c1.appendChild(link('📁 '+en.name,joinP(cwd,en.name)));
+    } else if(isEditableText(en.name)){
+      const a = document.createElement('a');
+      a.textContent = '📝 ' + en.name;
+      a.onclick = () => openEditor(joinP(cwd, en.name));
+      c1.appendChild(a);
+    } else {
+      c1.textContent='📄 '+en.name;
+    }
+    const c4=document.createElement('td');c4.className='act';
+    c4.appendChild(btn('⋮','ghost small', e => {
+      e.stopPropagation();
+      const rect = e.target.getBoundingClientRect();
+      openContextMenu(rect.left - 140, rect.bottom + 4, en);
+    }));
+    tr.append(c0,c1,cell(en.dir?'':fmtSize(en.size)),cell(new Date(en.mtime).toLocaleString()),c4);
+    tb.appendChild(tr);
+  });
+}
+
+function openEditor(relPath){guard(async()=>{
+  const j = await api('/api/files/read?path=' + encodeURIComponent(relPath));
+  editingPath = j.path;
+  $('editorTitle').textContent = 'Editing: /' + editingPath;
+  $('editorArea').value = j.content;
+  $('fileEditorCard').classList.remove('hidden');
+  $('fileEditorCard').scrollIntoView({behavior:'smooth'});
+});}
+
+function saveEditor(){guard(async()=>{
+  if(!editingPath) return;
+  const r = await api('/api/files/write', {path: editingPath, content: $('editorArea').value});
+  alert(r.msg);
+  await loadFiles();
+});}
+
+function closeEditor(){
+  editingPath = null;
+  $('fileEditorCard').classList.add('hidden');
+}
+
+function doNewFolder(){guard(async()=>{
+  const name = prompt('New folder name:');
+  if(!name) return;
+  await api('/api/files/mkdir', {path: cwd, name});
+  await loadFiles();
+});}
+
+function doNewFile(){guard(async()=>{
+  const name = prompt('New file name (e.g. rules.txt):');
+  if(!name) return;
+  const full = joinP(cwd, name.trim());
+  await api('/api/files/write', {path: full, content: ''});
+  await loadFiles();
+  openEditor(full);
+});}
+
+const selected=()=>[...document.querySelectorAll('.sel:checked')].map(c=>joinP(cwd,c.value));
+
+function doRename(oldName){guard(async()=>{
+  const next = prompt('Rename "' + oldName + '" to:', oldName);
+  if(!next || next === oldName) return;
+  await api('/api/files/rename', {path: joinP(cwd, oldName), newName: next});
+  await loadFiles();
+});}
+
+function doZipSingle(name){guard(async()=>{
+  const zipName = prompt('Create zip archive named:', name + '.zip');
+  if(!zipName) return;
+  const j = await api('/api/files/archive', {paths: joinP(cwd, name), dest: cwd, name: zipName});
+  alert(j.msg);
+  await loadFiles();
+});}
+
+function doArchive(){guard(async()=>{
+  const s=selected(); if(!s.length)throw new Error('Select files or folders first');
+  const def=(s.length===1?s[0].split('/').pop():(cwd.split('/').pop()||'archive'))+'.zip';
+  const name=prompt('Archive name:',def); if(!name)return;
+  const j=await api('/api/files/archive',{paths:s.join('\n'),dest:cwd,name});
+  alert(j.msg); await loadFiles();
+});}
+
+function doUnzip(name){guard(async()=>{
+  const dest=prompt('Extract into folder (relative to server root):',cwd); if(dest===null)return;
+  const ow=confirm('Overwrite files that already exist?\nOK = overwrite, Cancel = skip existing');
+  const j=await api('/api/files/unarchive',{zip:joinP(cwd,name),dest,overwrite:ow?'1':'0'});
+  alert(j.msg); await loadFiles();
+});}
+
+function doDelete(){guard(async()=>{
+  const s=selected(); if(!s.length)throw new Error('Select something first');
+  if(!confirm('Permanently delete:\n'+s.join('\n')+'\n\nThis cannot be undone.'))return;
+  await api('/api/files/delete',{paths:s.join('\n')}); await loadFiles();
+});}
+
+/* ---------------- Plugin Installer ---------------- */
+$('psearch').addEventListener('keydown', e => { if(e.key==='Enter') guard(searchPlugins); });
+
+async function searchPlugins(){
+  const q = $('psearch').value.trim();
+  const box = $('presults');
+  box.innerHTML = '<div style="color:var(--muted);font-size:13px">Searching plugins...</div>';
+  const j = await api('/api/plugins/search?q=' + encodeURIComponent(q));
+  box.innerHTML = '';
+  const hits = j.hits || [];
+  if(!hits.length){ box.innerHTML = '<div style="color:var(--muted);font-size:13px">No plugins found.</div>'; return; }
+  hits.forEach(h => {
+    const card = document.createElement('div');
+    card.className = 'p-card';
+    const head = document.createElement('div');
+    head.className = 'p-head';
+    if(h.icon_url){
+      const img = document.createElement('img');
+      img.className = 'p-icon'; img.src = h.icon_url;
+      head.appendChild(img);
+    }
+    const meta = document.createElement('div');
+    const title = document.createElement('div'); title.className = 'p-title'; title.textContent = h.title;
+    const stats = document.createElement('div'); stats.style.cssText = 'font-size:11.5px;color:var(--muted)';
+    stats.textContent = 'by ' + (h.author || 'Unknown') + ' • ' + (h.downloads || 0).toLocaleString() + ' downloads';
+    meta.append(title, stats);
+    head.appendChild(meta);
+
+    const desc = document.createElement('div'); desc.className = 'p-desc'; desc.textContent = h.description || '';
+    const installBtn = btn('Install Plugin', 'small', () => guard(async()=>{
+      installBtn.disabled = true; installBtn.textContent = 'Installing...';
+      try{
+        const res = await api('/api/plugins/install', {projectId: h.project_id});
+        alert(res.msg);
+        await loadInstalledPlugins();
+      } finally {
+        installBtn.disabled = false; installBtn.textContent = 'Install Plugin';
+      }
+    }));
+    card.append(head, desc, installBtn);
+    box.appendChild(card);
+  });
+}
+
+async function loadInstalledPlugins(){
+  const j = await api('/api/plugins/installed');
+  const tb = $('installedPlugins'); tb.innerHTML = '';
+  (j.plugins || []).forEach(p => {
+    const tr = document.createElement('tr');
+    tr.append(cell('🧩 ' + p.name), cell(fmtSize(p.size)), cell(new Date(p.mtime).toLocaleString()));
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------------- Backups Manager ---------------- */
+async function loadBackups(){
+  const j = await api('/api/backups');
+  const tb = $('blist'); tb.innerHTML = '';
+  (j.backups || []).forEach(b => {
+    const tr = document.createElement('tr');
+    const ac = document.createElement('td'); ac.className = 'act';
+    ac.append(
+      btn('Download', 'ghost small', () => { location.href = '/api/files/download?path=' + encodeURIComponent(j.folder + '/' + b.name); }),
+      btn('Restore', 'warn small', () => guard(async()=>{
+        if(!confirm('Restore backup ' + b.name + '? Existing files will be overwritten.')) return;
+        const r = await api('/api/backups/restore', {name: b.name});
+        alert(r.msg);
+      })),
+      btn('Delete', 'danger small', () => guard(async()=>{
+        if(!confirm('Delete backup ' + b.name + '?')) return;
+        await api('/api/backups/delete', {name: b.name});
+        await loadBackups();
+      }))
+    );
+    tr.append(cell('📦 ' + b.name), cell(fmtSize(b.size)), cell(new Date(b.mtime).toLocaleString()), ac);
+    tb.appendChild(tr);
+  });
+}
+
+async function createBackupNow(){
+  const r = await api('/api/backups/create', {});
+  alert(r.msg);
+  await loadBackups();
+}
+
+/* ---------------- Players Manager ---------------- */
+async function loadPlayers(){
+  const p = await api('/api/players');
+  $('pCount').textContent = p.players.length;
+  const tb = $('plist'); tb.innerHTML = '';
+  p.players.forEach(x => {
+    const tr = document.createElement('tr');
+    tr.append(
+      cell((x.op ? '👑 ' : '🧑 ') + x.name),
+      cell(x.world),
+      cell(x.gamemode),
+      cell('❤️ ' + x.health + '  🍗 ' + x.food),
+      cell(x.ping + ' ms')
+    );
+    if(has('kick')){
+      const td = document.createElement('td'); td.className = 'act';
+      const pAct = (act) => guard(async()=>{ await api('/api/player/action', {name: x.name, act}); await loadPlayers(); });
+      td.append(
+        btn('Heal', 'ghost small', () => pAct('heal')),
+        btn('Feed', 'ghost small', () => pAct('feed')),
+        btn('Creative', 'ghost small', () => pAct('gm_creative')),
+        btn('Survival', 'ghost small', () => pAct('gm_survival')),
+        btn('Kick', 'warn small', () => pAct('kick')),
+        btn('Ban', 'danger small', () => { if(confirm('Ban ' + x.name + '?')) pAct('ban'); })
+      );
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------------- server.properties Visual Editor ---------------- */
+async function loadProperties(){
+  const j = await api('/api/properties');
+  const tb = $('proplist'); tb.innerHTML = '';
+  (j.properties || []).forEach(pr => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = pr.key.toLowerCase();
+    const tdKey = cell(pr.key);
+    tdKey.style.fontFamily = 'ui-monospace, Consolas, monospace';
+    const tdVal = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.dataset.propKey = pr.key;
+    inp.value = pr.value;
+    inp.style.width = '100%';
+    tdVal.appendChild(inp);
+    tr.append(tdKey, tdVal);
+    tb.appendChild(tr);
+  });
+}
+
+function filterProps(){
+  const q = $('propFilter').value.toLowerCase().trim();
+  document.querySelectorAll('#proplist tr').forEach(tr => {
+    tr.classList.toggle('hidden', q && !tr.dataset.key.includes(q));
+  });
+}
+
+async function saveProperties(){
+  const data = {};
+  document.querySelectorAll('#proplist input[data-prop-key]').forEach(inp => {
+    data[inp.dataset.propKey] = inp.value;
+  });
+  const r = await api('/api/properties/save', data);
+  alert(r.msg);
+}
+
+/* ---------------- Staff Sticky Notes ---------------- */
+async function loadNotes(){
+  const j = await api('/api/notes');
+  const box = $('notesList'); box.innerHTML = '';
+  (j.notes || []).forEach(n => {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.18);display:flex;justify-content:space-between;align-items:flex-start;gap:10px';
+    const left = document.createElement('div');
+    const meta = document.createElement('div');
+    meta.style.cssText = 'font-size:11.5px;color:var(--accent);font-weight:700;margin-bottom:4px';
+    meta.textContent = n.author + ' • ' + new Date(n.time).toLocaleString();
+    const body = document.createElement('div');
+    body.style.fontSize = '13.5px';
+    body.textContent = n.text;
+    left.append(meta, body);
+    const del = btn('Delete', 'ghost small', () => guard(async()=>{
+      await api('/api/notes/delete', {id: n.id});
+      await loadNotes();
+    }));
+    d.append(left, del);
+    box.appendChild(d);
+  });
+}
+
+async function addNote(){
+  const inp = $('noteInput');
+  if(!inp.value.trim()) return;
+  await api('/api/notes/add', {text: inp.value});
+  inp.value = '';
+  await loadNotes();
+}
+
+/* ---------------- Users & Custom Permissions ---------------- */
+function buildPermCheckboxes(container, selectedPerms){
+  container.innerHTML = '';
+  allPermNames.forEach(p => {
+    const lbl = document.createElement('label');
+    lbl.className = 'perm-item';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = p;
+    cb.checked = selectedPerms.includes('*') || selectedPerms.includes(p);
+    lbl.append(cb, document.createTextNode(p));
+    container.appendChild(lbl);
+  });
+}
+
+function toggleNewPerms(){
+  $('newPermBox').classList.toggle('hidden', $('nrole').value !== 'custom');
+}
+
+async function loadUsers(){
+  const j=await api('/api/users');
+  allPermNames = j.allPerms || [];
+  const sel=$('nrole');sel.innerHTML='';
+  j.roles.forEach(r=>{
+    const o=document.createElement('option');
+    o.value=r; o.textContent=r==='custom'?'Custom Permissions':r;
+    if(r==='custom') o.selected=true;
+    sel.appendChild(o);
+  });
+  buildPermCheckboxes($('newPermBox'), ['view', 'console', 'files']);
+  toggleNewPerms();
+
+  const tb=$('ulist');tb.innerHTML='';
+  j.users.forEach(u=>{
+    const tr=document.createElement('tr');
+    const permCell = document.createElement('td');
+    permCell.style.whiteSpace = 'normal';
+    const roleBadge = document.createElement('span');
+    roleBadge.className = 'badge';
+    roleBadge.textContent = 'Role: ' + u.role;
+    permCell.appendChild(roleBadge);
+    (u.customPerms || []).forEach(cp => {
+      const b = document.createElement('span');
+      b.className = 'badge'; b.textContent = cp;
+      permCell.appendChild(b);
+    });
+
+    const ac=document.createElement('td');ac.className='act';
+    ac.append(
+      btn('Edit Perms', 'small', () => guard(async()=>{
+        const current = (u.customPerms && u.customPerms.length) ? u.customPerms.join(',') : '';
+        const input = prompt('Comma-separated permissions for ' + u.name + '\nAvailable: ' + allPermNames.join(', ') + ', *', current);
+        if(input === null) return;
+        await api('/api/users/perms', {name: u.name, role: input.trim() ? 'custom' : u.role, perms: input});
+        await loadUsers();
+      })),
+      btn('Password','ghost small',()=>guard(async()=>{
+        const pw=prompt('New password for '+u.name+' (min 8 characters):');if(!pw)return;
+        await api('/api/users/password',{name:u.name,pass:pw});alert('Password updated');
+      })),
+      btn('Delete','danger small',()=>guard(async()=>{
+        if(!confirm('Delete user '+u.name+'?'))return;
+        await api('/api/users/delete',{name:u.name});await loadUsers();
+      }))
+    );
+    tr.append(cell(u.name), permCell, ac);
+    tb.appendChild(tr);
+  });
+}
+
+function addUser(){guard(async()=>{
+  const role = $('nrole').value;
+  const checked = [...$('newPermBox').querySelectorAll('input:checked')].map(c => c.value);
+  await api('/api/users/add',{
+    name:$('nu').value,
+    pass:$('np').value,
+    role,
+    perms: role === 'custom' ? checked.join(',') : ''
+  });
+  $('nu').value='';$('np').value='';
+  await loadUsers();
+});}
+
+/* ---------------- Save Theme & Profile ---------------- */
+function saveThemeSettings(){guard(async()=>{
+  await api('/api/me/theme', {
+    theme: curTheme,
+    accent: curAccent,
+    animated: curAnim ? '1' : '0',
+    avatar: curAvatar
+  });
+  try{
+    localStorage.setItem('ahp_nitro_prefs', JSON.stringify({theme: curTheme, accent: curAccent, animated: curAnim, avatar: curAvatar}));
+  }catch(e){}
+  alert('Theme & avatar saved to your account!');
+});}
+
+function changePw(){guard(async()=>{
+  await api('/api/password',{old:$('op').value,new:$('npw').value});
+  $('op').value='';$('npw').value='';alert('Password changed');
+});}
+
+fetch('/api/me').then(r=>{if(r.ok)start();});
+</script>
+</body>
+</html>
