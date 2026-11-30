@@ -1,0 +1,61 @@
+# ApnaHostPanel v2.0 configuration
+# Panel address: http://<your-server-ip>:<port>
+
+web:
+  enabled: true
+  bind-address: "0.0.0.0"
+  port: 8080
+
+auth:
+  username: "admin"
+  password: "change-me"
+  session-minutes: 1440
+  max-attempts-per-minute: 5
+
+# Permissions: view, console, command, players, kick, actions, files, plugins, backups, properties, notes, users
+roles:
+  admin: ["*"]
+  moderator: [view, console, command, players, kick, notes]
+  viewer: [view, console, players]
+  file-manager: [view, files, backups]
+
+appearance:
+  title: "Apna Host Panel"
+  accent-color: ""
+  # Themes: classic | midnight | blackforest | carbon | glass | rainy | cosmic | magma
+  theme: "cosmic"
+  refresh-ms: 1500
+
+features:
+  console: true
+  send-commands: true
+  player-list: true
+  kick-ban: true
+  server-actions: true     # Restart server button
+  file-manager: true       # Drag-drop files & folders, inline editor, rename, zip, unzip
+  plugin-installer: true   # Modrinth plugin browser & 1-click install
+  backups: true            # Full server backup manager
+  properties: true         # Visual server.properties editor
+  notes: true              # Staff sticky notes & activity log
+  user-management: true    # Custom permission accounts
+
+files:
+  max-upload-mb: 150
+  max-edit-kb: 512
+  max-archive-mb: 2048
+  max-extract-mb: 2048
+  max-entry-mb: 512
+  max-entries: 50000
+  max-compression-ratio: 35.0
+
+backups:
+  folder: "plugins/ApnaHostPanel/backups"
+  max-backups: 10
+
+console:
+  buffer-lines: 1200
+
+blocked-commands:
+  - "op"
+  - "deop"
+  - "panel"
