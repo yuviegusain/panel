@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  body, body.dark { --bg:#0f1218; --card:#1a1f29; --text:#e6e9ef; --muted:#8b93a3; --border:#2a3140; --theme-accent:#0e8cf1; --con-bg:#07090c; --con-text:#c9d1d9; }
+  body.light    { --bg:#f3f5f9; --card:#ffffff; --text:#1b2230; --muted:#667085; --border:#dde2ea; --theme-accent:#0e8cf1; --con-bg:#f0f2f6; --con-text:#1b2230; }
+  body.midnight { --bg:#0b0b1a; --card:#14142b; --text:#e8e8ff; --muted:#8c8cb8; --border:#25254a; --theme-accent:#7c5cff; --con-bg:#070712; --con-text:#cfcfff; }
+  body.ocean    { --bg:#06141f; --card:#0b2233; --text:#dff3ff; --muted:#7fa6bd; --border:#14405a; --theme-accent:#00c2d1; --con-bg:#040e16; --con-text:#bfe9f5; }
+  body.forest   { --bg:#0d1610; --card:#15231a; --text:#e4f2e6; --muted:#86a38c; --border:#25402c; --theme-accent:#3ddc84; --con-bg:#080f0a; --con-text:#c5e8cb; }
+  body.sunset   { --bg:#1a0f14; --card:#281821; --text:#ffeee6; --muted:#c49a94; --border:#4a2a33; --theme-accent:#ff7a45; --con-bg:#120a0e; --con-text:#ffd9c8; }
+  body.neon     { --bg:#0a0612; --card:#150c24; --text:#f6e9ff; --muted:#a58cc0; --border:#3a1f5c; --theme-accent:#ff2bd6; --con-bg:#06030c; --con-text:#f0c9ff; }
+  body.hacker   { --bg:#000000; --card:#0a120a; --text:#33ff66; --muted:#1f9944; --border:#0f3d1a; --theme-accent:#00ff41; --con-bg:#000; --con-text:#33ff66; font-family:ui-monospace,Consolas,monospace; }
+  body.gold     { --bg:#14110a; --card:#211c10; --text:#fff5d6; --muted:#b8a66a; --border:#3d3418; --theme-accent:#ffc83d; --con-bg:#0d0b06; --con-text:#ffe9a8; }
+  body { --accent:var(--theme-accent); --danger:#e5484d; }
+  body.gold button:not(.ghost):not(.danger), body.light button:not(.ghost):not(.danger) { color:#fff; }
+  body.gold button:not(.ghost):not(.danger) { color:#1a1405; }
+  body.hacker button:not(.ghost):not(.danger) { color:#000; }
+  select.themesel { padding:6px 8px; font-size:13px; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding:12px 22px; background:var(--card); border-bottom:2px solid var(--accent); }
+  header h1 { font-size:18px; margin:0; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { background:transparent; color:var(--text); border:1px solid var(--border); }
+  nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .right { display:flex; gap:10px; align-items:center; color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; gap:16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; }
+  .stat .l { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .stat .v { font-size:22px; font-weight:600; margin-top:4px; }
+  #console { background:var(--con-bg); color:var(--con-text); font:12.5px/1.45 ui-monospace, Consolas, monospace; height:340px; overflow:auto; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center; }
+  input, select { padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; }
+  .row input { flex:1; min-width:140px; }
+  input[type=checkbox] { flex:none; padding:0; width:auto; }
+  button { padding:9px 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  button.danger { background:var(--danger); } button.ghost { background:transparent; border:1px solid var(--border); color:var(--text); }
+  button.small { padding:5px 9px; font-size:12px; }
+  a { color:var(--accent); cursor:pointer; text-decoration:none; } a:hover { text-decoration:underline; }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:8px; border-bottom:1px solid var(--border); font-size:14px; white-space:nowrap; }
+  td.act { display:flex; gap:6px; }
+  .hidden { display:none !important; }
+  #login { max-width:340px; margin:12vh auto; } #login input { width:100%; margin-bottom:10px; }
+  #err { color:var(--danger); font-size:13px; min-height:18px; }
+  h2 { margin:0 0 10px; font-size:15px; }
+  #crumbs { margin-bottom:10px; font-size:14px; }
+</style>
+</head>
+<body class="{{THEME}}">
+
+<div id="login" class="card">
+  <h2>{{TITLE}}</h2>
+  <select id="themeSel2" class="themesel" style="width:100%;margin-bottom:10px" onchange="applyTheme(this.value)" title="Theme"></select>
+  <input id="u" placeholder="Username" autocomplete="username">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <div id="err"></div>
+  <button style="width:100%" onclick="login()">Sign in</button>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>{{TITLE}}</h1>
+    <nav>
+      <button id="nav-dash" onclick="tab('dash')">Dashboard</button>
+      <button id="nav-files" onclick="tab('files')">Files</button>
+      <button id="nav-users" onclick="tab('users')">Users</button>
+      <button id="nav-acct" onclick="tab('acct')">Account</button>
+    </nav>
+    <div class="right"><select id="themeSel" class="themesel" onchange="applyTheme(this.value)" title="Theme"></select><span id="who"></span><button class="ghost small" onclick="logout()">Logout</button></div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dash" style="display:grid;gap:16px">
+      <div class="stats">
+        <div class="card stat"><div class="l">Version</div><div class="v" id="s-ver">-</div></div>
+        <div class="card stat"><div class="l">Players</div><div class="v" id="s-pl">-</div></div>
+        <div class="card stat"><div class="l">TPS</div><div class="v" id="s-tps">-</div></div>
+        <div class="card stat"><div class="l">Memory</div><div class="v" id="s-mem">-</div></div>
+        <div class="card stat"><div class="l">Uptime</div><div class="v" id="s-up">-</div></div>
+      </div>
+      <div class="card" id="box-console">
+        <h2>Console</h2>
+        <div id="console"></div>
+        <div class="row" id="cmdrow">
+          <input id="cmd" placeholder="Type a command (without /) and press Enter">
+          <button onclick="sendCmd()">Send</button>
+        </div>
+      </div>
+      <div class="card" id="box-actions">
+        <h2>Server actions</h2>
+        <div class="row" style="margin:0">
+          <button onclick="act('save')">Save world</button>
+          <button class="danger" onclick="if(confirm('Stop the server?'))act('stop')">Stop server</button>
+        </div>
+      </div>
+      <div class="card" id="box-players">
+        <h2>Online players</h2>
+        <table><thead><tr><th>Name</th><th>World</th><th>Ping</th><th class="kb"></th></tr></thead><tbody id="plist"></tbody></table>
+      </div>
+    </section>
+
+    <!-- FILES -->
+    <section id="tab-files" class="hidden">
+      <div class="card">
+        <h2>File manager</h2>
+        <div id="crumbs"></div>
+        <div class="row" style="margin:0 0 10px">
+          <button onclick="doArchive()">Archive selected (.zip)</button>
+          <button class="danger" onclick="doDelete()">Delete selected</button>
+          <button class="ghost" onclick="guard(()=>loadFiles())">Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th></th><th>Name</th><th>Size</th><th>Modified</th><th></th></tr></thead>
+          <tbody id="flist"></tbody>
+        </table>
+        <p style="color:var(--muted);font-size:12px">Tip: run <code>save-all</code> before archiving worlds on a live server.</p>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section id="tab-users" class="hidden" style="gap:16px">
+      <div class="card">
+        <h2>Panel users</h2>
+        <table><thead><tr><th>Username</th><th>Role</th><th></th></tr></thead><tbody id="ulist"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Add user</h2>
+        <div class="row" style="margin:0">
+          <input id="nu" placeholder="Username (3-24 chars)">
+          <input id="np" type="password" placeholder="Password (min 8)">
+          <select id="nrole"></select>
+          <button onclick="addUser()">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="tab-acct" class="hidden">
+      <div class="card" style="max-width:420px">
+        <h2>Change my password</h2>
+        <div class="row" style="flex-direction:column;align-items:stretch">
+          <input id="op" type="password" placeholder="Current password">
+          <input id="npw" type="password" placeholder="New password (min 8)">
+          <button onclick="changePw()">Change password</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const REFRESH={{REFRESH}};
+const $=id=>document.getElementById(id);
+
+/* ---------------- themes ---------------- */
+const THEMES=['dark','light','midnight','ocean','forest','sunset','neon','hacker','gold'];
+const CFG_THEME='{{THEME}}', CFG_ACCENT='{{ACCENT}}';
+['themeSel','themeSel2'].forEach(id=>THEMES.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t[0].toUpperCase()+t.slice(1);$(id).appendChild(o);}));
+function applyTheme(t){
+  if(!THEMES.includes(t))t='dark';
+  document.body.className=t;
+  if(CFG_ACCENT.trim())document.body.style.setProperty('--accent',CFG_ACCENT);
+  $('themeSel').value=t;$('themeSel2').value=t;
+  try{localStorage.setItem('ahp_theme',t);}catch(e){}
+}
+let savedTheme=null;try{savedTheme=localStorage.getItem('ahp_theme');}catch(e){}
+applyTheme(savedTheme||CFG_THEME);
+
+let me=null, since=0, timer=null, cwd='';
+const has=p=>me&&me.perms.includes(p);
+
+function post(url,data){return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data||{})});}
+async function api(url,data){
+  const r=data!==undefined?await post(url,data):await fetch(url);
+  let j={};try{j=await r.json();}catch(e){}
+  if(r.status===401&&me){location.reload();}
+  if(!r.ok)throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+async function guard(fn){try{await fn();}catch(e){alert(e.message);}}
+
+async function login(){
+  try{await api('/api/login',{user:$('u').value,pass:$('p').value});await start();}
+  catch(e){$('err').textContent=e.message;}
+}
+$('p').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+async function logout(){try{await post('/api/logout',{});}catch(e){} clearInterval(timer);location.reload();}
+
+async function start(){
+  me=await api('/api/me');
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  $('who').textContent=me.name+' ('+me.role+')';
+  $('nav-files').classList.toggle('hidden',!has('files'));
+  $('nav-users').classList.toggle('hidden',!has('users'));
+  $('box-console').classList.toggle('hidden',!has('console'));
+  $('cmdrow').classList.toggle('hidden',!has('command'));
+  $('box-actions').classList.toggle('hidden',!has('actions'));
+  $('box-players').classList.toggle('hidden',!has('players'));
+  document.querySelectorAll('.kb').forEach(e=>e.classList.toggle('hidden',!has('kick')));
+  tab('dash'); tick(); timer=setInterval(tick,REFRESH);
+}
+
+function tab(n){
+  ['dash','files','users','acct'].forEach(t=>{
+    const on=t===n; $('tab-'+t).classList.toggle('hidden',!on); $('nav-'+t).classList.toggle('on',on);
+  });
+  if(n==='files')guard(()=>loadFiles());
+  if(n==='users')guard(loadUsers);
+}
+
+function fmtUp(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+m+'m';}
+function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function cell(t){const td=document.createElement('td');td.textContent=t;return td;}
+function btn(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+
+async function tick(){
+  try{
+    const s=await api('/api/status');
+    $('s-ver').textContent=s.version; $('s-pl').textContent=s.online+' / '+s.max;
+    $('s-tps').textContent=s.tps; $('s-mem').textContent=s.usedMb+' / '+s.maxMb+' MB'; $('s-up').textContent=fmtUp(s.uptime);
+    if(has('console')){
+      const c=await api('/api/console?since='+since);
+      if(c.lines.length){
+        const el=$('console'), atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+        c.lines.forEach(l=>{const d=document.createElement('div');d.textContent=l;el.appendChild(d);});
+        while(el.childNodes.length>1500)el.removeChild(el.firstChild);
+        if(atBottom)el.scrollTop=el.scrollHeight;
+      }
+      since=c.next;
+    }
+    if(has('players')){
+      const p=await api('/api/players'); const tb=$('plist'); tb.innerHTML='';
+      p.players.forEach(x=>{
+        const tr=document.createElement('tr');
+        tr.append(cell(x.name),cell(x.world),cell(x.ping+' ms'));
+        if(has('kick')){
+          const td=document.createElement('td');td.className='act';
+          td.append(btn('Kick','ghost small',()=>guard(()=>api('/api/kick',{name:x.name}))),
+                    btn('Ban','danger small',()=>{if(confirm('Ban '+x.name+'?'))guard(()=>api('/api/ban',{name:x.name}));}));
+          tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      });
+    }
+  }catch(e){}
+}
+async function sendCmd(){const i=$('cmd');if(!i.value.trim())return;const v=i.value;i.value='';await guard(()=>api('/api/command',{cmd:v}));}
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')sendCmd();});
+function act(a){guard(()=>api('/api/action',{a}));}
+
+/* ---------------- files ---------------- */
+const joinP=(a,b)=>a?a+'/'+b:b;
+async function loadFiles(p){
+  if(p!==undefined)cwd=p;
+  const j=await api('/api/files/list?path='+encodeURIComponent(cwd)); cwd=j.path;
+  const bc=$('crumbs');bc.innerHTML='';
+  const link=(txt,target)=>{const a=document.createElement('a');a.textContent=txt;a.onclick=()=>guard(()=>loadFiles(target));return a;};
+  bc.appendChild(link('server',''));
+  let acc='';
+  cwd.split('/').filter(Boolean).forEach(seg=>{acc=joinP(acc,seg);bc.append(' / ');bc.appendChild(link(seg,acc));});
+  const tb=$('flist');tb.innerHTML='';
+  if(cwd){
+    const tr=document.createElement('tr');const up=cell('');
+    tr.append(cell(''),up,cell(''),cell(''),cell(''));
+    const a=link('.. (up)',cwd.split('/').slice(0,-1).join('/'));tr.children[1].appendChild(a);tb.appendChild(tr);
+  }
+  j.entries.forEach(en=>{
+    const tr=document.createElement('tr');
+    const c0=document.createElement('td');const cb=document.createElement('input');cb.type='checkbox';cb.className='sel';cb.value=en.name;c0.appendChild(cb);
+    const c1=document.createElement('td');
+    if(en.dir){c1.appendChild(link('📁 '+en.name,joinP(cwd,en.name)));}else{c1.textContent='📄 '+en.name;}
+    const c4=document.createElement('td');c4.className='act';
+    if(!en.dir){
+      const dl=document.createElement('a');dl.textContent='Download';dl.href='/api/files/download?path='+encodeURIComponent(joinP(cwd,en.name));c4.appendChild(dl);
+      if(/\.zip$/i.test(en.name))c4.appendChild(btn('Unzip','small',()=>doUnzip(en.name)));
+    }
+    tr.append(c0,c1,cell(en.dir?'':fmtSize(en.size)),cell(new Date(en.mtime).toLocaleString()),c4);
+    tb.appendChild(tr);
+  });
+}
+const selected=()=>[...document.querySelectorAll('.sel:checked')].map(c=>joinP(cwd,c.value));
+function doArchive(){guard(async()=>{
+  const s=selected(); if(!s.length)throw new Error('Select files or folders first');
+  const def=(s.length===1?s[0].split('/').pop():(cwd.split('/').pop()||'archive'))+'.zip';
+  const name=prompt('Archive name:',def); if(!name)return;
+  const j=await api('/api/files/archive',{paths:s.join('\n'),dest:cwd,name});
+  alert(j.msg); await loadFiles();
+});}
+function doUnzip(name){guard(async()=>{
+  const dest=prompt('Extract into folder (relative to server root):',cwd); if(dest===null)return;
+  const ow=confirm('Overwrite files that already exist?\nOK = overwrite, Cancel = skip existing');
+  const j=await api('/api/files/unarchive',{zip:joinP(cwd,name),dest,overwrite:ow?'1':'0'});
+  alert(j.msg); await loadFiles();
+});}
+function doDelete(){guard(async()=>{
+  const s=selected(); if(!s.length)throw new Error('Select something first');
+  if(!confirm('Permanently delete:\n'+s.join('\n')+'\n\nThis cannot be undone.'))return;
+  await api('/api/files/delete',{paths:s.join('\n')}); await loadFiles();
+});}
+
+/* ---------------- users ---------------- */
+async function loadUsers(){
+  const j=await api('/api/users');
+  const sel=$('nrole');sel.innerHTML='';
+  j.roles.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sel.appendChild(o);});
+  const tb=$('ulist');tb.innerHTML='';
+  j.users.forEach(u=>{
+    const tr=document.createElement('tr');
+    const rs=document.createElement('select');
+    j.roles.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;if(r===u.role)o.selected=true;rs.appendChild(o);});
+    rs.onchange=()=>guard(async()=>{try{await api('/api/users/role',{name:u.name,role:rs.value});}catch(e){await loadUsers();throw e;}});
+    const rc=document.createElement('td');rc.appendChild(rs);
+    const ac=document.createElement('td');ac.className='act';
+    ac.append(btn('Set password','ghost small',()=>guard(async()=>{
+        const pw=prompt('New password for '+u.name+' (min 8 characters):');if(!pw)return;
+        await api('/api/users/password',{name:u.name,pass:pw});alert('Password updated');})),
+      btn('Delete','danger small',()=>guard(async()=>{
+        if(!confirm('Delete user '+u.name+'?'))return;
+        await api('/api/users/delete',{name:u.name});await loadUsers();})));
+    tr.append(cell(u.name),rc,ac);tb.appendChild(tr);
+  });
+}
+function addUser(){guard(async()=>{
+  await api('/api/users/add',{name:$('nu').value,pass:$('np').value,role:$('nrole').value});
+  $('nu').value='';$('np').value='';await loadUsers();
+});}
+
+/* ---------------- account ---------------- */
+function changePw(){guard(async()=>{
+  await api('/api/password',{old:$('op').value,new:$('npw').value});
+  $('op').value='';$('npw').value='';alert('Password changed');
+});}
+
+fetch('/api/me').then(r=>{if(r.ok)start();});
+</script>
+</body>
+</html>
