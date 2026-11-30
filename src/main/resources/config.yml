@@ -1,0 +1,57 @@
+# ApnaHostPanel configuration
+# Panel address:  http://<your-server-ip>:<port>
+# Remember to open/forward the port in your firewall or hosting panel.
+
+web:
+  enabled: true
+  bind-address: "0.0.0.0"
+  port: 8080
+
+auth:
+  username: "admin"
+  password: "change-me"
+  session-minutes: 60
+  max-attempts-per-minute: 5
+
+# Roles assigned to users. "*" = everything.
+# Permissions: view, console, command, players, kick, actions, files, plugins, users
+roles:
+  admin: ["*"]
+  moderator: [view, console, command, players, kick]
+  viewer: [view, console, players]
+  file-manager: [view, files]
+
+appearance:
+  title: "Apna Host Panel"
+  accent-color: ""
+  # Default theme (users can switch & customize in the panel):
+  # dark | light | midnight | ocean | forest | sunset | neon | hacker | gold
+  theme: "midnight"
+  refresh-ms: 2000
+
+# Global on/off switches
+features:
+  console: true
+  send-commands: true
+  player-list: true
+  kick-ban: true
+  server-actions: true     # restart button
+  file-manager: true       # drag-drop upload, rename, zip, unzip, download, delete
+  plugin-installer: true   # Modrinth plugin search & 1-click install
+  user-management: true    # Users tab with custom permissions
+
+files:
+  max-upload-mb: 100       # max single upload size
+  max-archive-mb: 2048     # largest zip the panel will create
+  max-extract-mb: 2048     # most data one unzip may write (anti-zip-bomb guard)
+  max-entry-mb: 512        # largest single extracted file inside a zip
+  max-entries: 50000       # most files inside a zip it will extract
+  max-compression-ratio: 35.0 # blocks zip bombs with extreme compression ratios
+
+console:
+  buffer-lines: 1000
+
+blocked-commands:
+  - "op"
+  - "deop"
+  - "panel"
